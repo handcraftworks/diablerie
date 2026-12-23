@@ -2,6 +2,7 @@
 use std::num::NonZeroU32;
 
 use bitflags::bitflags;
+use super::effect::Effect;
 
 bitflags! {
     pub struct Props: u16 {
@@ -117,6 +118,7 @@ pub struct Layer<'a> {
   quality: LayerQuality,
   motion_blur: FrameBlending,
   blend_mode: BlendMode,
-  matte: matteProps,
+  matte: Option<matteProps>,
   parent_link: Option<NonZeroU32>,
+  effects: &'a [Effect<'a>],
 }
