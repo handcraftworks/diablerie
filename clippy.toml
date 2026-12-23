@@ -1,0 +1,23 @@
+disallowed-types = [
+  { path = "std::sync::Arc", reason = "borrow with a lifetime" },
+  { path = "std::rc::Rc", reason = "borrow with a lifetime" },
+  { path = "std::cell::RefCell", reason = "use `&mut`" },
+  { path = "std::cell::Cell", reason = "use `&mut`" },
+  { path = "std::boxed::Box", reason = "allocates, use a reference or generics" },
+  { path = "std::string::String", reason = "allocates, use `&str`" },
+  { path = "std::vec::Vec", reason = "allocates, use `&[T]` or `[T; N]`" },
+  { path = "std::sync::Mutex", reason = "use `parking_lot`" },
+  { path = "std::sync::RwLock", reason = "use `parking_lot`" },
+]
+disallowed-methods = [
+  { path = "std::clone::Clone::clone", reason = "borrow instead" },
+  { path = "std::clone::Clone::clone_from", reason = "borrow instead" },
+  { path = "std::borrow::ToOwned::to_owned", reason = "borrow instead" },
+  { path = "std::string::ToString::to_string", reason = "allocates, use `&str` or `write!`" },
+  { path = "std::iter::Iterator::collect", reason = "allocates, keep the iterator lazy" },
+  { path = "slice::to_vec", reason = "allocates, use `&[T]`" },
+]
+disallowed-macros = [
+  { path = "std::format", reason = "allocates, use `write!`" },
+  { path = "std::vec", reason = "allocates, use `[T; N]`" },
+]

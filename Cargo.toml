@@ -1,0 +1,39 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+
+[workspace.lints.rust]
+warnings = "deny"
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+# bans listed in clippy.toml
+disallowed_macros = "deny"
+disallowed_methods = "deny"
+disallowed_types = "deny"
+# exceptions need `#[expect(lint, reason = "...")]`
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+# imports at the top, no long inline paths
+absolute_paths = "deny"
+# errors
+expect_used = "deny"
+let_underscore_must_use = "deny"
+panic = "deny"
+unwrap_used = "deny"
+# simplicity
+as_conversions = "deny"
+cognitive_complexity = "deny"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+panic = "abort"
+strip = true
