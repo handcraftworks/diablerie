@@ -1,32 +1,57 @@
 use std::num::NonZeroU32;
 
-pub enum ParamType {
+pub enum ParamType<'a> {
     /// normal number (15.0)
-    Scalar(f32),
+    Scalar(Value<'a, f32>),
     /// Percentage slider (100.0%)
-    Percent(f32),
+    Percent(Value<'a, f32>),
     /// Revolutions + degrees (4 x 0.0°)
-    Angle(f32),
+    Angle(Value<'a, f32>),
     /// 2D coords
-    Point2D([f32; 2]),
+    Point2D(Value<'a, [f32; 2]>),
     /// 3D coords
-    Point3D([f32; 3]),
+    Point3D(Value<'a, [f32; 3]>),
     /// 2D % scale (100.0, 100.0 %)
-    Scale2D([f32; 2]),
+    Scale2D(Value<'a, [f32; 2]>),
     /// 3D % scale (100.0, 100.0, 100.0 %)
-    Scale3D([f32; 3]),
+    Scale3D(Value<'a, [f32; 3]>),
     /// color
-    Color([f32; 4]),
+    Color(Value<'a, [f32; 4]>),
     /// Checkbox
-    Bool(bool),
+    Bool(Value<'a, bool>),
     /// Dropdown
-    Enum(u16),
+    Enum(Value<'a, u16>),
     /// Layer picker
     Layer(Option<NonZeroU32>),
     /// Multiple stuff (compositing options in keylight) (TODO)
     Multi(Option<NonZeroU32>),
     /// Mask // TODO: this part needs proper datatype
     Mask(Option<NonZeroU32>),
+}
+
+/// graphing
+pub struct Handle {
+  /// units / sec
+  speed: f32,
+  /// part of segment (0.0 -> 1.0)
+  influence: f32,
+}
+
+pub enum Easing {
+  Hold,
+  Linear,
+  Bezier { leave: Handle, arrive: Handle },
+}
+
+pub struct Keyframe<T> {
+  frame: u32,
+  value: T,
+  easing: Easing,
+}
+
+pub enum Value<'a, T> {
+  Fixed(T),
+  Animated(&'a [Keyframe<T>]),
 }
 
 // TODO: deal with this later
@@ -37,14 +62,12 @@ pub struct Expression<'a> {
 
 pub struct Param<'a> {
   id: NonZeroU32,
-  animation: Option<bool>,
   name: &'a str,
-  value: ParamType,
+  value: ParamType<'a>,
   // TODO: deal with default values
-  default_val: Option<ParamType>,
+  default_val: Option<ParamType<'a>>,
   link: Option<NonZeroU32>,
 }
-
 
 pub struct Effect<'a> {
   name: &'a str,
@@ -53,3 +76,10 @@ pub struct Effect<'a> {
 }
 
 // by default, it has transform effect
+pub struct Transform<'a> {
+  anchor: Value<'a, [f32; 3]>,
+  position: Value<'a, [f32; 3]>,
+  scale: Value<'a, [f32; 3]>,
+  rotation: Value<'a, f32>,
+  opacity: Value<'a, f32>,
+}
