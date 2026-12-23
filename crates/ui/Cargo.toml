@@ -6,6 +6,7 @@ rust-version.workspace = true
 
 [dependencies]
 gpui-kit = { version = "1.1.0", default-features = false, features = ["gpui-fast", "component", "assets"] }
+rust-embed = "8"
 zopra = "0.4.0"
 
 [lints]
