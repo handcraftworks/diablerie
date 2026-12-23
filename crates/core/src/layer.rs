@@ -1,4 +1,6 @@
 //! this file fucking includes the layer props
+use std::num::NonZeroU32;
+
 use bitflags::bitflags;
 
 bitflags! {
@@ -35,6 +37,86 @@ pub enum FrameBlending {
     PixelMotion,
 }
 
-pub struct Layer {
+// blend modes
+#[derive(Default)]
+pub enum BlendMode {
+    // usual
+    #[default]
+    Normal,
+    Dissolve,
+    DancingDissolve,
 
+    // darky
+    Darken,
+    Multiply,
+    ColorBurn,
+    ClassicColorBurn,
+    LinearBurn,
+    DarkerColor,
+
+    // lighty
+    Add,
+    Lighten,
+    Screen,
+    ColorDodge,
+    ClassicColorDodge,
+    LinearDodge,
+    LighterColor,
+
+    // contrasty
+    Overlay,
+    SoftLight,
+    HardLight,
+    LinearLight,
+    VividLight,
+    PinLight,
+    HardMix,
+
+    // inversion
+    Difference,
+    ClassicDifference,
+    Exclusion,
+    Subtract,
+    Divide,
+
+    // component
+    Hue,
+    Saturation,
+    Color,
+    Luminosity,
+
+    // matte
+    StencilAlpha,
+    StencilLuma,
+    SilhouetteAlpha,
+    SilhouetteLuma,
+
+    // utils
+    AlphaAdd,
+    LuminescentPremul,
+}
+
+pub struct matteProps {
+    layer_id: NonZeroU32,
+    transparency_preserve: bool,
+    // 0 = luma, 1 = alpha
+    luma_alpha: bool,
+    intert: bool
+
+}
+
+pub struct Layer<'a> {
+  name: &'a str,
+  id: NonZeroU32,
+  comment: &'a str,
+  // TODO: later think this thorugh
+  label_color: u16,
+  start: u32,
+  length: u32,
+  props: Props,
+  quality: LayerQuality,
+  motion_blur: FrameBlending,
+  blend_mode: BlendMode,
+  matte: matteProps,
+  parent_link: Option<NonZeroU32>,
 }
