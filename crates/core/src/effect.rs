@@ -77,9 +77,9 @@ pub struct Effect<'a> {
 
 // by default, it has transform effect
 pub struct Transform<'a> {
-  anchor: Value<'a, [f32; 3]>,
-  position: Value<'a, [f32; 3]>,
-  scale: Value<'a, [f32; 3]>,
-  rotation: Value<'a, f32>,
-  opacity: Value<'a, f32>,
+  anchor: Param<'a>,
+  position: Param<'a>,
+  scale: Param<'a>,
+  rotation: Param<'a>,
+  opacity: Param<'a>,
 }
