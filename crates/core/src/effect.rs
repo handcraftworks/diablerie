@@ -1,5 +1,7 @@
 use std::num::NonZeroU32;
 
+use gpui_kit::Rgba;
+
 pub enum ParamType<'a> {
     /// normal number (15.0)
     Scalar(Value<'a, f32>),
@@ -16,7 +18,7 @@ pub enum ParamType<'a> {
     /// 3D % scale (100.0, 100.0, 100.0 %)
     Scale3D(Value<'a, [f32; 3]>),
     /// color
-    Color(Value<'a, [f32; 4]>),
+    Color(Value<'a, Rgba>),
     /// Checkbox
     Bool(Value<'a, bool>),
     /// Dropdown

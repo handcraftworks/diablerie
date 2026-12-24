@@ -2,9 +2,12 @@
 use std::num::NonZeroU32;
 
 use bitflags::bitflags;
-use super::effect::Effect;
+use gpui_kit::Rgba;
+use strum::{IntoStaticStr, VariantArray};
+use super::{effect::Effect, links::Links};
 
 bitflags! {
+    #[derive(Clone, Copy)]
     pub struct Props: u16 {
         const VIDEO = 1 << 0;
         const AUDIO = 1 << 1;
@@ -18,10 +21,13 @@ bitflags! {
         const MOTION_BLUR = 1 << 7;
         const ADJUSTMENT = 1 << 8;
         const THREE_DEE = 1 << 9;
+        const PRESERVE_TRANSPARENCY = 1 << 10;
+        const LUMA_MATTE = 1 << 11; /// off = alpha matte
+        const INVERTED_MATTE = 1 << 12;
     }
 }
 
-#[derive(Default)]
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum LayerQuality {
     Wireframe = 0,
     Draft     = 1,
@@ -29,8 +35,7 @@ pub enum LayerQuality {
     Best      = 2,
 }
 
-/// motion blur
-#[derive(Default)]
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum FrameBlending {
     #[default]
     Off,
@@ -39,7 +44,8 @@ pub enum FrameBlending {
 }
 
 // blend modes
-#[derive(Default)]
+#[derive(Clone, Copy, Default, PartialEq, Eq, IntoStaticStr, VariantArray)]
+#[strum(serialize_all = "title_case")]
 pub enum BlendMode {
     // usual
     #[default]
@@ -97,28 +103,56 @@ pub enum BlendMode {
     LuminescentPremul,
 }
 
-pub struct matteProps {
-    layer_id: NonZeroU32,
-    transparency_preserve: bool,
-    // 0 = luma, 1 = alpha
-    luma_alpha: bool,
-    intert: bool
+impl BlendMode {
+    #[must_use]
+    #[expect(clippy::as_conversions, reason = "a variant is its own index")]
+    pub const fn index(self) -> usize {
+        self as usize
+    }
 
+    #[must_use]
+    pub const fn starts_group(self) -> bool {
+        matches!(
+            self,
+            Self::Darken | Self::Add | Self::Overlay | Self::Difference | Self::Hue | Self::StencilAlpha | Self::AlphaAdd
+        )
+    }
 }
 
+#[derive(Clone, Copy)]
 pub struct Layer<'a> {
-  name: &'a str,
-  id: NonZeroU32,
-  comment: &'a str,
+  pub name: &'a str,
+  pub id: NonZeroU32,
+  pub kind: LayerType,
+  pub comment: &'a str,
   // TODO: later think this thorugh
-  label_color: u16,
-  start: u32,
-  length: u32,
-  props: Props,
-  quality: LayerQuality,
-  motion_blur: FrameBlending,
-  blend_mode: BlendMode,
-  matte: Option<matteProps>,
-  parent_link: Option<NonZeroU32>,
-  effects: &'a [Effect<'a>],
+  pub label_color: u16,
+  pub start: u32,
+  pub length: u32,
+  pub props: Props,
+  pub quality: LayerQuality,
+  pub frame_blending: FrameBlending,
+  pub blend_mode: BlendMode,
+  pub matte: Option<NonZeroU32>,
+  pub links: Links,
+  pub effects: &'a [Effect<'a>],
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum LayerType {
+  Shape,
+  Solid(Rgba),
+  Camera,
+  Null,
+  Light,
+  Adjustment,
+  Composition,
+  Text,
+}
+
+impl LayerType {
+  #[must_use]
+  pub const fn has_pixels(self) -> bool {
+    !matches!(self, Self::Camera | Self::Light)
+  }
 }

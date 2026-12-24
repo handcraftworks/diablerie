@@ -9,3 +9,5 @@ workspace = true
 
 [dependencies]
 bitflags = "2.13.2"
+gpui-kit.workspace = true
+strum = { version = "0.28", features = ["derive"] }
