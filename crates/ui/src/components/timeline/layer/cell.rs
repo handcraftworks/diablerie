@@ -1,0 +1,61 @@
+use super::parts::{Cell, KindIcon, Time};
+use crate::components::timeline::{
+  column::Column,
+  dropdown::{Dropdown, Menu},
+  handle::LayerHandle,
+  switches::Switches,
+};
+use gpui_kit::{Styled, component::Sizable};
+use zopra::{component, view};
+
+#[component]
+pub fn LayerCell(column: Column, layer: LayerHandle) {
+  let data = layer.read(cx);
+  let has_pixels = data.kind.has_pixels();
+
+  match column {
+    Column::Visibility | Column::Switches | Column::Transparency | Column::MatteSwitches => view! {
+      <Cell><Switches column={column} layer={layer} /></Cell>
+    },
+    Column::Number => {
+      let id = data.id;
+      view! {
+        <Cell>
+          <icon path="phosphor/caret-right.svg" xsmall />
+          <div class="size-3 bg-[#b5382f]" />
+          {id.to_string()}
+        </Cell>
+      }
+    }
+    Column::SourceName => {
+      let (kind, name) = (data.kind, data.name);
+      view! { <Cell><KindIcon kind={kind} />{name}</Cell> }
+    }
+    Column::Comment => {
+      let comment = data.comment;
+      view! { <Cell>{comment}</Cell> }
+    }
+    Column::Mode => view! {
+      <Cell visible={has_pixels}><Dropdown menu={Menu::BlendMode} layer={layer} /></Cell>
+    },
+    Column::TrackMatte => view! {
+      <Cell visible={has_pixels}>
+        <icon path="phosphor/spiral.svg" xsmall />
+        <Dropdown menu={Menu::TrackMatte} layer={layer} />
+      </Cell>
+    },
+    Column::Parent => view! {
+      <Cell>
+        <icon path="phosphor/spiral.svg" xsmall />
+        <Dropdown menu={Menu::Parent} layer={layer} />
+      </Cell>
+    },
+    // TODO: these items
+    Column::Keys => view! { <Cell /> },
+    Column::RenderTime => view! { <Cell>"9ms"<div class="flex-1 h-full bg-[#5bd6ae]" /></Cell> },
+    Column::In => view! { <Cell><Time value="0:00:00:00" /></Cell> },
+    Column::Out => view! { <Cell><Time value="0:00:50:10" /></Cell> },
+    Column::Duration => view! { <Cell><Time value="0:00:50:12" /></Cell> },
+    Column::Stretch => view! { <Cell><Time value="100.0%" /></Cell> },
+  }
+}

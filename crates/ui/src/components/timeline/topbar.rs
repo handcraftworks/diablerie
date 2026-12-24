@@ -1,5 +1,13 @@
+use super::{
+  Columns,
+  colors::{ACCENT, TEXT},
+  column::Column,
+};
+use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{
-  InteractiveElement, ParentElement, Pixels, StatefulInteractiveElement, Styled, component::Sizable,
+  App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement, Pixels, Render,
+  StatefulInteractiveElement, Styled, Window,
+  component::{Sizable, resizable::ResizableState},
   px,
 };
 use zopra::{
@@ -8,86 +16,89 @@ use zopra::{
   view,
 };
 
-struct Column {
-  icons: &'static [&'static str],
-  label: &'static str,
-  min_width: f32,
+#[derive(Clone, Copy)]
+struct Dragged {
+  column: Column,
+  from: usize,
 }
 
-const fn icons(icons: &'static [&'static str], label: &'static str, min_width: f32) -> Column {
-  Column { icons, label, min_width }
+impl Render for Dragged {
+  fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    view! {
+      <div class="h-6 px-2 rounded-sm text-xs" text_color={TEXT} bg={ACCENT}>
+        <Title column={self.column} />
+      </div>
+    }
+  }
 }
-
-const fn text(label: &'static str, min_width: f32) -> Column {
-  icons(&[], label, min_width)
-}
-
-static COLUMNS: [Column; 16] = [
-  icons(
-    &[
-      "phosphor/eye.svg",
-      "phosphor/speaker-high.svg",
-      "phosphor/circle.svg", // solo
-      "phosphor/lock.svg",
-    ],
-    "",
-    76.0,
-  ),
-  icons(&["phosphor/tag.svg"], "#", 40.0),
-  text("Source Name", 92.0),
-  text("Comment", 72.0),
-  icons(
-    &[
-      "phosphor/ghost.svg", // shy
-      "phosphor/sun.svg", // rasterize
-      "phosphor/line-segment.svg", // quality
-      "phosphor/function.svg", // effects
-      "phosphor/film-strip.svg", // frame blending
-      "phosphor/intersect.svg", // motion blur
-      "phosphor/circle-half.svg", // adjustment
-      "phosphor/cube.svg", // 3d
-    ],
-    "",
-    140.0,
-  ),
-  text("Mode", 52.0),
-  text("T", 24.0),
-  text("Track Matte", 84.0),
-  icons(&["phosphor/dice-one.svg", "phosphor/square-half.svg"], "", 44.0),
-  text("Parent & Link", 92.0),
-  text("Keys", 44.0),
-  text("Render Time", 88.0),
-  text("In", 64.0),
-  text("Out", 64.0),
-  text("Duration", 68.0),
-  text("Stretch", 60.0),
-];
 
 #[component]
-pub fn TopBar() {
-  let min_width = px(COLUMNS.iter().map(|column| column.min_width).sum());
+pub fn TopBar(columns: Columns, widths: &Entity<ResizableState>) {
+  let order = *columns.read(cx);
+
+  view! {
+    <div class="w-full h-6 text-[#a0a0a0] border-b border-[#0a0a0a]">
+      <Resizable id="timeline-columns" state={widths.clone()}>
+        {for (index, column) in order.into_iter().enumerate() {
+          <ResizablePanel
+            size={px(column.min_width())}
+            size_range={px(column.min_width())..Pixels::MAX}
+          >
+            <ColumnHeader column={column} index={index} columns={columns} widths={widths} />
+          </ResizablePanel>
+        }}
+      </Resizable>
+    </div>
+  }
+}
+
+#[component]
+fn ColumnHeader(
+  column: Column,
+  index: usize,
+  columns: Columns,
+  widths: &Entity<ResizableState>,
+) {
+  let widths = widths.clone();
+  let drop = move |&Dragged { from, .. }: &Dragged, _: &mut Window, cx: &mut App| {
+    columns.update(|columns| shift(columns, from, index), cx);
+    widths.update(cx, |widths, cx| {
+      let width = widths.sizes()[from];
+      widths.remove_panel(from, cx);
+      widths.insert_panel(Some(width), Some(index), cx);
+    });
+  };
 
   view! {
     <div
-      id="timeline-topbar"
-      class="w-full h-6 text-xs text-[#a0a0a0] bg-[#1d1d1d] border-b border-[#0a0a0a]"
-      overflow_x_scroll
+      id={index}
+      class="size-full px-2 overflow-hidden"
+      on_drag={(Dragged { column, from: index }, |dragged, _, _, cx| cx.new(|_| *dragged))}
+      drag_over={|style, _: &Dragged, _, _| style.bg(ACCENT)}
+      on_drop={drop}
     >
-      <div class="size-full" min_w={min_width}>
-        <Resizable id="timeline-columns">
-          {for column in &COLUMNS {
-            <ResizablePanel
-              size={px(column.min_width)}
-              size_range={px(column.min_width)..Pixels::MAX}
-            >
-              <div class="flex items-center gap-1 h-full px-2 overflow-hidden whitespace-nowrap">
-                {for icon in column.icons { <icon path={*icon} xsmall /> }}
-                {column.label}
-              </div>
-            </ResizablePanel>
-          }}
-        </Resizable>
-      </div>
+      <Title column={column} />
     </div>
+  }
+}
+
+#[component]
+fn Title(column: Column) {
+  view! {
+    <div
+      class="flex items-center gap-1 h-full whitespace-nowrap"
+      when={(column == Column::Number, |this| this.child(view! { <icon path="phosphor/tag.svg" xsmall /> }))}
+    >
+      {for (_, icon) in column.switches() { <icon path={*icon} xsmall /> }}
+      {<&str>::from(column)}
+    </div>
+  }
+}
+
+fn shift(columns: &mut [Column], from: usize, to: usize) {
+  if from < to {
+    columns[from..=to].rotate_left(1);
+  } else {
+    columns[to..=from].rotate_right(1);
   }
 }
