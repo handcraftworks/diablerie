@@ -13,7 +13,7 @@ use zopra::{component, view};
 
 #[component]
 pub fn Dropdown(menu: Menu, layer: LayerHandle) {
-  let label = menu.label(layer.layers.read(cx), menu.selected(layer.read(cx)));
+  let label = menu.label(layer.layers.read(cx), menu.selected(layer, cx));
 
   view! {
     <div

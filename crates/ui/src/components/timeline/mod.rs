@@ -1,9 +1,11 @@
 mod colors;
 mod column;
+mod drag;
 mod dropdown;
 mod handle;
 mod layer;
 mod sample;
+mod stack;
 mod switches;
 mod topbar;
 
@@ -13,10 +15,10 @@ use gpui_kit::{
 };
 use colors::BACKGROUND;
 use column::{Column, Order};
-use diablerie_core::layer::Layer;
 use handle::LayerHandle;
 use layer::LayerRow;
 use sample::layers;
+use stack::Stack;
 use strum::VariantArray;
 use topbar::TopBar;
 use zopra::{
@@ -25,14 +27,14 @@ use zopra::{
   view,
 };
 
-type Layers = Signal<Vec<Layer<'static>>>;
+type Layers = Signal<Stack>;
 type Columns = Signal<Order>;
 
 #[component]
 pub fn Timeline() {
   let widths = window.use_state(cx, |_, _| ResizableState::default());
   let columns = use_signal(Column::default_order());
-  let layers = use_signal(layers());
+  let layers = use_signal(Stack::new(layers()));
   let count = layers.read(cx).len();
   let min_width = px(Column::VARIANTS.iter().map(|column| column.min_width()).sum());
 
@@ -47,7 +49,10 @@ pub fn Timeline() {
       <div class="flex flex-col size-full" min_w={min_width}>
         <TopBar columns={columns} widths={&widths} />
         {uniform_list("layers", count, move |rows, window, cx| {
-          rows.map(|index| view! { <LayerRow layer={LayerHandle { layers, index }} columns={columns} widths={&widths} /> }).collect()
+          rows.map(|position| {
+            let index = layers.read(cx).index_at(position);
+            view! { <LayerRow layer={LayerHandle { layers, index }} columns={columns} widths={&widths} /> }
+          }).collect()
         })
         .flex_1()}
       </div>

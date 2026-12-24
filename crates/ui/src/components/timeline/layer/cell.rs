@@ -18,12 +18,12 @@ pub fn LayerCell(column: Column, layer: LayerHandle) {
       <Cell><Switches column={column} layer={layer} /></Cell>
     },
     Column::Number => {
-      let id = data.id;
+      let number = layer.position(cx) + 1;
       view! {
         <Cell>
           <icon path="phosphor/caret-right.svg" xsmall />
           <div class="size-3 bg-[#b5382f]" />
-          {id.to_string()}
+          {number.to_string()}
         </Cell>
       }
     }

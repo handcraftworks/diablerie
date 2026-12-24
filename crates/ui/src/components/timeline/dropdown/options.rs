@@ -58,7 +58,7 @@ fn MenuOption(
   allowed: bool,
   popover: &Entity<PopoverState>,
 ) {
-  let selected = menu.selected(layer.read(cx)) == option;
+  let selected = menu.selected(layer, cx) == option;
   let label = menu.label(layer.layers.read(cx), option);
   let popover = popover.clone();
 

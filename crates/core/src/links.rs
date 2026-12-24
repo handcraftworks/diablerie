@@ -18,7 +18,8 @@ impl Links {
 }
 
 #[expect(clippy::as_conversions, reason = "u32 always fits in usize")]
-const fn index(id: NonZeroU32) -> usize {
+#[must_use]
+pub const fn index(id: NonZeroU32) -> usize {
   id.get() as usize - 1
 }
 
