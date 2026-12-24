@@ -1,6 +1,7 @@
 use std::num::NonZeroU32;
 
 use gpui_kit::Rgba;
+use super::links::LayerId;
 
 pub enum ParamType<'a> {
     /// normal number (15.0)
@@ -24,7 +25,7 @@ pub enum ParamType<'a> {
     /// Dropdown
     Enum(Value<'a, u16>),
     /// Layer picker
-    Layer(Option<NonZeroU32>),
+    Layer(Option<LayerId>),
     /// Multiple stuff (compositing options in keylight) (TODO)
     Multi(Option<NonZeroU32>),
     /// Mask // TODO: this part needs proper datatype

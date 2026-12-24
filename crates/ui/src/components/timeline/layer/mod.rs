@@ -34,7 +34,7 @@ pub fn LayerRow(layer: LayerHandle, columns: Columns, widths: &Entity<ResizableS
 
   view! {
     <div
-      id={("layer", layer.index)}
+      id={("layer", usize::from(layer.id))}
       class="relative flex w-full h-6 bg-[#262626] border-b"
       text_color={TEXT}
       border_color={BACKGROUND}

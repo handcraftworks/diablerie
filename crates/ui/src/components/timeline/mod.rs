@@ -50,8 +50,8 @@ pub fn Timeline() {
         <TopBar columns={columns} widths={&widths} />
         {uniform_list("layers", count, move |rows, window, cx| {
           rows.map(|position| {
-            let index = layers.read(cx).index_at(position);
-            view! { <LayerRow layer={LayerHandle { layers, index }} columns={columns} widths={&widths} /> }
+            let id = layers.read(cx).id_at(position);
+            view! { <LayerRow layer={LayerHandle { layers, id }} columns={columns} widths={&widths} /> }
           }).collect()
         })
         .flex_1()}

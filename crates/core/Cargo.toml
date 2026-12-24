@@ -10,4 +10,5 @@ workspace = true
 [dependencies]
 bitflags = "2.13.2"
 gpui-kit.workspace = true
+indextree = { version = "4.9.2", default-features = false, features = ["std"] }
 strum = { version = "0.28", features = ["derive"] }

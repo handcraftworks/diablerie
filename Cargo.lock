@@ -1217,6 +1217,7 @@ version = "0.1.0"
 dependencies = [
  "bitflags 2.13.2",
  "gpui-kit",
+ "indextree",
  "strum",
 ]
 
@@ -3453,6 +3454,15 @@ checksum = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78"
 dependencies = [
  "equivalent",
  "hashbrown 0.17.2",
+]
+
+[[package]]
+name = "indextree"
+version = "4.9.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3662f57019121dcb767b3d68df6868daf61c8e2ec8205709aea7e75b301a4ecc"
+dependencies = [
+ "serde",
 ]
 
 [[package]]

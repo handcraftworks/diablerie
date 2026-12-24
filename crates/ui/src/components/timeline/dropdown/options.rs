@@ -30,7 +30,7 @@ pub fn Options(menu: Menu, layer: LayerHandle, popover: &Entity<PopoverState>) {
     };
   }
 
-  let family = window.use_keyed_state(("family", layer.index), cx, |_, cx| layer.family(cx));
+  let family = window.use_keyed_state(("family", usize::from(layer.id)), cx, |_, cx| layer.family(cx));
   let popover = popover.clone();
   view! {
     <div id="options" class="text-xs">

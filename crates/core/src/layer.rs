@@ -1,10 +1,8 @@
 //! this file fucking includes the layer props
-use std::num::NonZeroU32;
-
 use bitflags::bitflags;
 use gpui_kit::Rgba;
 use strum::{IntoStaticStr, VariantArray};
-use super::{effect::Effect, links::Links};
+use super::{effect::Effect, links::LayerId};
 
 bitflags! {
     #[derive(Clone, Copy)]
@@ -122,7 +120,6 @@ impl BlendMode {
 #[derive(Clone, Copy)]
 pub struct Layer<'a> {
   pub name: &'a str,
-  pub id: NonZeroU32,
   pub kind: LayerType,
   pub comment: &'a str,
   // TODO: later think this thorugh
@@ -133,8 +130,7 @@ pub struct Layer<'a> {
   pub quality: LayerQuality,
   pub frame_blending: FrameBlending,
   pub blend_mode: BlendMode,
-  pub matte: Option<NonZeroU32>,
-  pub links: Links,
+  pub matte: Option<LayerId>,
   pub effects: &'a [Effect<'a>],
 }
 

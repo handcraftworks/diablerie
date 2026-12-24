@@ -1,7 +1,7 @@
 use crate::components::timeline::{handle::LayerHandle, stack::Stack};
-use diablerie_core::layer::{BlendMode, Layer};
+use diablerie_core::{layer::BlendMode, links::LayerId};
 use gpui_kit::{App, SharedString};
-use std::{collections::HashSet, num::NonZeroU32};
+use std::collections::HashSet;
 use strum::{IntoStaticStr, VariantArray};
 
 #[derive(Clone, Copy, IntoStaticStr)]
@@ -11,12 +11,12 @@ pub enum Menu {
   Parent,
 }
 
-fn target(stack: &Stack, option: usize) -> Option<&Layer<'static>> {
+fn target(stack: &Stack, option: usize) -> Option<LayerId> {
   let position = option.checked_sub(1)?;
-  (position < stack.len()).then(|| &stack.layers[stack.index_at(position)])
+  (position < stack.len()).then(|| stack.id_at(position))
 }
 
-fn option(stack: &Stack, id: Option<NonZeroU32>) -> usize {
+fn option(stack: &Stack, id: Option<LayerId>) -> usize {
   id.map_or(0, |id| stack.position(id) + 1)
 }
 
@@ -29,11 +29,11 @@ impl Menu {
   }
 
   pub fn selected(self, layer: LayerHandle, cx: &App) -> usize {
-    let (stack, layer) = (layer.layers.read(cx), layer.read(cx));
+    let stack = layer.layers.read(cx);
     match self {
-      Self::BlendMode => layer.blend_mode.index(),
-      Self::TrackMatte => option(stack, layer.matte),
-      Self::Parent => option(stack, layer.links.parent()),
+      Self::BlendMode => layer.read(cx).blend_mode.index(),
+      Self::TrackMatte => option(stack, layer.read(cx).matte),
+      Self::Parent => option(stack, layer.id.parent(&stack.layers)),
     }
   }
 
@@ -44,21 +44,22 @@ impl Menu {
       (Self::TrackMatte, 0) => "No Matte".into(),
       (Self::Parent, 0) => "None".into(),
       _ => target(stack, option)
-        .map_or_else(SharedString::default, |layer| format!("{option}. {}", layer.name).into()),
+        .map_or_else(SharedString::default, |id| format!("{option}. {}", stack.layers[id].get().name).into()),
     }
   }
 
-  pub fn allows(self, layer: LayerHandle, option: usize, family: &HashSet<NonZeroU32>, cx: &App) -> bool {
-    let Some(target) = target(layer.layers.read(cx), option) else { return true };
+  pub fn allows(self, layer: LayerHandle, option: usize, family: &HashSet<LayerId>, cx: &App) -> bool {
+    let stack = layer.layers.read(cx);
+    let Some(target) = target(stack, option) else { return true };
     match self {
       Self::BlendMode => true,
-      Self::TrackMatte => target.id != layer.read(cx).id && target.kind.has_pixels(),
-      Self::Parent => !family.contains(&target.id),
+      Self::TrackMatte => target != layer.id && stack.layers[target].get().kind.has_pixels(),
+      Self::Parent => !family.contains(&target),
     }
   }
 
   pub fn pick(self, layer: LayerHandle, option: usize, cx: &mut App) {
-    let id = target(layer.layers.read(cx), option).map(|target| target.id);
+    let id = target(layer.layers.read(cx), option);
     match self {
       Self::BlendMode => layer.update(|layer| layer.blend_mode = BlendMode::VARIANTS[option], cx),
       Self::TrackMatte => layer.update(|layer| layer.matte = id, cx),
