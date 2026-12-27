@@ -17,7 +17,10 @@ pub fn Switches(column: Column, layer: LayerHandle) {
         <div
           id={*icon}
           class="flex items-center justify-center w-4 h-6"
-          on_click={move |_, _, cx| layer.update(|layer| switch.flip(layer), cx)}
+          on_click={move |_, _, cx| {
+            cx.stop_propagation();
+            layer.update(|layer| switch.flip(layer), cx);
+          }}
         >
           {match (switch.is_visible(data), switch.is_on(data)) {
             (false, _) => div(),

@@ -1,4 +1,7 @@
-use std::num::NonZeroU32;
+use std::{
+  fmt::{Display, Formatter, Result},
+  num::NonZeroU32,
+};
 
 use gpui_kit::Rgba;
 use super::links::LayerId;
@@ -8,6 +11,8 @@ pub enum ParamType<'a> {
     Scalar(Value<'a, f32>),
     /// Percentage slider (100.0%)
     Percent(Value<'a, f32>),
+    /// Volume (+0.0 dB)
+    Decibel(Value<'a, f32>),
     /// Revolutions + degrees (4 x 0.0°)
     Angle(Value<'a, f32>),
     /// 2D coords
@@ -57,6 +62,33 @@ pub enum Value<'a, T> {
   Animated(&'a [Keyframe<T>]),
 }
 
+impl<T> Value<'_, T> {
+  pub fn first(&self) -> Option<&T> {
+    match self {
+      Self::Fixed(value) => Some(value),
+      Self::Animated(keyframes) => keyframes.first().map(|keyframe| &keyframe.value),
+    }
+  }
+}
+
+impl Display for ParamType<'_> {
+  fn fmt(&self, f: &mut Formatter) -> Result {
+    match self {
+      Self::Percent(value) => value.first().map(|v| write!(f, "{v:.0}%")),
+      Self::Decibel(value) => value.first().map(|v| write!(f, "{v:+.1} dB")),
+      Self::Angle(value) => {
+        value.first().map(|v| write!(f, "{:.0}x{:+.1}°", (v / 360.0).trunc(), v % 360.0))
+      }
+      Self::Point2D(value) => value.first().map(|[x, y]| write!(f, "{x:.1}, {y:.1}")),
+      Self::Point3D(value) => value.first().map(|[x, y, z]| write!(f, "{x:.1}, {y:.1}, {z:.1}")),
+      Self::Scale2D(value) => value.first().map(|[x, y]| write!(f, "{x:.1}, {y:.1}%")),
+      Self::Scale3D(value) => value.first().map(|[x, y, z]| write!(f, "{x:.1}, {y:.1}, {z:.1}%")),
+      _ => None,
+    }
+    .unwrap_or(Ok(()))
+  }
+}
+
 // TODO: deal with this later
 pub struct Expression<'a> {
   id: NonZeroU32,
@@ -64,12 +96,12 @@ pub struct Expression<'a> {
 }
 
 pub struct Param<'a> {
-  id: NonZeroU32,
-  name: &'a str,
-  value: ParamType<'a>,
+  pub id: NonZeroU32,
+  pub name: &'a str,
+  pub value: ParamType<'a>,
   // TODO: deal with default values
-  default_val: Option<ParamType<'a>>,
-  link: Option<NonZeroU32>,
+  pub default_val: Option<ParamType<'a>>,
+  pub link: Option<NonZeroU32>,
 }
 
 pub struct Effect<'a> {
@@ -80,9 +112,16 @@ pub struct Effect<'a> {
 
 // by default, it has transform effect
 pub struct Transform<'a> {
-  anchor: Param<'a>,
-  position: Param<'a>,
-  scale: Param<'a>,
-  rotation: Param<'a>,
-  opacity: Param<'a>,
+  pub anchor: Param<'a>,
+  pub position: Param<'a>,
+  pub scale: Param<'a>,
+  pub rotation: Param<'a>,
+  pub opacity: Param<'a>,
+}
+
+impl<'a> Transform<'a> {
+  #[must_use]
+  pub const fn params(&self) -> [&Param<'a>; 5] {
+    [&self.anchor, &self.position, &self.scale, &self.rotation, &self.opacity]
+  }
 }

@@ -4,7 +4,9 @@ mod drag;
 mod dropdown;
 mod handle;
 mod layer;
+mod row;
 mod sample;
+mod selection;
 mod stack;
 mod switches;
 mod topbar;
@@ -16,7 +18,8 @@ use gpui_kit::{
 use colors::BACKGROUND;
 use column::{Column, Order};
 use handle::LayerHandle;
-use layer::LayerRow;
+use layer::TimelineRow;
+use row::Row;
 use sample::layers;
 use stack::Stack;
 use strum::VariantArray;
@@ -35,7 +38,7 @@ pub fn Timeline() {
   let widths = window.use_state(cx, |_, _| ResizableState::default());
   let columns = use_signal(Order::default());
   let layers = use_signal(Stack::new(layers()));
-  let count = layers.read(cx).len();
+  let count = layers.read(cx).rows().len();
   let min_width = px(Column::VARIANTS.iter().map(|column| column.min_width()).sum());
 
   view! {
@@ -49,9 +52,10 @@ pub fn Timeline() {
       <div class="flex flex-col size-full" min_w={min_width}>
         <TopBar columns={columns} widths={&widths} />
         {uniform_list("layers", count, move |rows, window, cx| {
-          rows.map(|position| {
-            let id = layers.read(cx).id_at(position);
-            view! { <LayerRow layer={LayerHandle { layers, id }} columns={columns} widths={&widths} /> }
+          rows.map(|index| {
+            let Row { id, item } = layers.read(cx).rows()[index];
+            let layer = LayerHandle { layers, id };
+            view! { <TimelineRow index={index} layer={layer} item={item} columns={columns} widths={&widths} /> }
           }).collect()
         })
         .flex_1()}

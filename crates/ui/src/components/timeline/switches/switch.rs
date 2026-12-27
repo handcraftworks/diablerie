@@ -22,7 +22,7 @@ impl Switch {
     let Self::Prop(prop) = self else { return kind.has_pixels() };
 
     let mut props = Props::all();
-    props.set(Props::AUDIO, matches!(kind, LayerType::Composition));
+    props.set(Props::AUDIO, layer.audio.is_some());
     props.set(
       Props::RASTERIZE,
       matches!(kind, LayerType::Shape | LayerType::Text | LayerType::Composition),

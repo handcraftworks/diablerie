@@ -2,7 +2,10 @@
 use bitflags::bitflags;
 use gpui_kit::Rgba;
 use strum::{IntoStaticStr, VariantArray};
-use super::{effect::Effect, links::LayerId};
+use super::{
+  effect::{Effect, Param, Transform},
+  links::LayerId,
+};
 
 bitflags! {
     #[derive(Clone, Copy)]
@@ -130,6 +133,8 @@ pub struct Layer<'a> {
   pub frame_blending: FrameBlending,
   pub blend_mode: BlendMode,
   pub matte: Option<LayerId>,
+  pub transform: &'a Transform<'a>,
+  pub audio: Option<&'a Param<'a>>,
   pub effects: &'a [Effect<'a>],
 }
 

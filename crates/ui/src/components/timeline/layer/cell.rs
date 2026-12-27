@@ -1,8 +1,9 @@
-use super::parts::{Cell, KindIcon, Time};
+use super::parts::{Caret, Cell, KindIcon, Name, Value};
 use crate::components::timeline::{
   column::Column,
   dropdown::{Dropdown, Menu},
   handle::LayerHandle,
+  row::Item,
   switches::Switches,
 };
 use gpui_kit::{Styled, component::Sizable};
@@ -21,7 +22,7 @@ pub fn LayerCell(column: Column, layer: LayerHandle) {
       let number = layer.position(cx) + 1;
       view! {
         <Cell>
-          <icon path="phosphor/caret-right.svg" xsmall />
+          <Caret layer={layer} item={Item::Layer} />
           <div class="size-3 bg-[#b5382f]" />
           {number.to_string()}
         </Cell>
@@ -29,7 +30,7 @@ pub fn LayerCell(column: Column, layer: LayerHandle) {
     }
     Column::SourceName => {
       let (kind, name) = (data.kind, data.name);
-      view! { <Cell><KindIcon kind={kind} />{name}</Cell> }
+      view! { <Cell><KindIcon kind={kind} /><Name layer={layer} item={Item::Layer} name={name} /></Cell> }
     }
     Column::Comment => {
       let comment = data.comment;
@@ -53,9 +54,9 @@ pub fn LayerCell(column: Column, layer: LayerHandle) {
     // TODO: these items
     Column::Keys => view! { <Cell /> },
     Column::RenderTime => view! { <Cell>"9ms"<div class="flex-1 h-full bg-[#5bd6ae]" /></Cell> },
-    Column::In => view! { <Cell><Time value="0:00:00:00" /></Cell> },
-    Column::Out => view! { <Cell><Time value="0:00:50:10" /></Cell> },
-    Column::Duration => view! { <Cell><Time value="0:00:50:12" /></Cell> },
-    Column::Stretch => view! { <Cell><Time value="100.0%" /></Cell> },
+    Column::In => view! { <Cell><Value value="0:00:00:00" /></Cell> },
+    Column::Out => view! { <Cell><Value value="0:00:50:10" /></Cell> },
+    Column::Duration => view! { <Cell><Value value="0:00:50:12" /></Cell> },
+    Column::Stretch => view! { <Cell><Value value="100.0%" /></Cell> },
   }
 }

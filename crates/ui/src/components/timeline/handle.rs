@@ -1,4 +1,7 @@
-use super::Layers;
+use super::{
+  Layers,
+  row::{Item, Row},
+};
 use diablerie_core::{
   layer::Layer,
   links::{LayerId, set_parent},
@@ -15,6 +18,10 @@ pub struct LayerHandle {
 impl LayerHandle {
   pub fn read(self, cx: &App) -> &Layer<'static> {
     self.layers.read(cx).layers[self.id].get()
+  }
+
+  pub const fn row(self, item: Item) -> Row {
+    Row { id: self.id, item }
   }
 
   pub fn position(self, cx: &App) -> usize {
