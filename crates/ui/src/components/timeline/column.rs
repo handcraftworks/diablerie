@@ -1,3 +1,4 @@
+use super::drag::shift;
 use super::switches::Switch::{self, FrameBlending, Prop, Quality};
 use diablerie_core::layer::Props;
 use std::array::from_fn;
@@ -31,13 +32,30 @@ pub enum Column {
   Stretch,
 }
 
-pub type Order = [Column; Column::VARIANTS.len()];
+#[derive(Clone, Copy)]
+pub struct Order {
+  pub columns: [Column; Column::VARIANTS.len()],
+  pub moving: Option<usize>,
+}
 
-impl Column {
-  pub fn default_order() -> Order {
-    from_fn(|i| Self::VARIANTS[i])
+impl Default for Order {
+  fn default() -> Self {
+    Self { columns: from_fn(|i| Column::VARIANTS[i]), moving: None }
+  }
+}
+
+impl Order {
+  pub fn move_column(&mut self, from: usize, to: usize) {
+    shift(&mut self.columns, from, to);
+    self.moving = Some(to);
   }
 
+  pub fn opacity(&self, index: usize) -> f32 {
+    if self.moving == Some(index) { 0.4 } else { 1.0 }
+  }
+}
+
+impl Column {
   pub const fn min_width(self) -> f32 {
     match self {
       Self::Transparency => 30.0,

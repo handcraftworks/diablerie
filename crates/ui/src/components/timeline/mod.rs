@@ -33,7 +33,7 @@ type Columns = Signal<Order>;
 #[component]
 pub fn Timeline() {
   let widths = window.use_state(cx, |_, _| ResizableState::default());
-  let columns = use_signal(Column::default_order());
+  let columns = use_signal(Order::default());
   let layers = use_signal(Stack::new(layers()));
   let count = layers.read(cx).len();
   let min_width = px(Column::VARIANTS.iter().map(|column| column.min_width()).sum());
