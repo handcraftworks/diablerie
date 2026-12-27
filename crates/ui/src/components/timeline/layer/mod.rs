@@ -38,7 +38,9 @@ pub fn LayerRow(layer: LayerHandle, columns: Columns, widths: &Entity<ResizableS
       class="relative flex w-full h-6 bg-[#262626] border-b"
       text_color={TEXT}
       border_color={BACKGROUND}
-      on_drag={(DraggedLayer { layer, from: position }, |dragged, _, _, cx| cx.new(|_| *dragged))}
+      on_drag={(DraggedLayer { layer, from: position }, |&DraggedLayer { layer, from }, _, _, cx| {
+        cx.new(|_| DraggedLayer { layer, from })
+      })}
     >
       {for (i, column) in order.columns.into_iter().enumerate() {
         <div

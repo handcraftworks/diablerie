@@ -11,8 +11,8 @@ impl Switch {
   pub fn is_on(self, layer: &Layer) -> bool {
     match self {
       Self::Prop(prop) => layer.props.contains(prop),
-      Self::Quality => layer.quality == LayerQuality::Best,
-      Self::FrameBlending => layer.frame_blending != FrameBlending::Off,
+      Self::Quality => matches!(layer.quality, LayerQuality::Best),
+      Self::FrameBlending => !matches!(layer.frame_blending, FrameBlending::Off),
     }
   }
 
@@ -22,7 +22,7 @@ impl Switch {
     let Self::Prop(prop) = self else { return kind.has_pixels() };
 
     let mut props = Props::all();
-    props.set(Props::AUDIO, kind == LayerType::Composition);
+    props.set(Props::AUDIO, matches!(kind, LayerType::Composition));
     props.set(
       Props::RASTERIZE,
       matches!(kind, LayerType::Shape | LayerType::Text | LayerType::Composition),

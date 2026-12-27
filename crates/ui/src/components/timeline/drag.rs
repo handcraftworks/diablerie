@@ -1,7 +1,6 @@
 use super::{colors::GAP, handle::LayerHandle};
 use gpui_kit::{App, InteractiveElement, IntoElement, ParentElement, Styled, div};
 
-#[derive(Clone, Copy)]
 pub struct DraggedLayer {
   pub layer: LayerHandle,
   pub from: usize,

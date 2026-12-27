@@ -111,7 +111,7 @@ fn Title(column: Column) {
   view! {
     <div
       class="flex items-center gap-1 h-full whitespace-nowrap"
-      when={(column == Column::Number, |this| this.child(view! { <icon path="phosphor/tag.svg" xsmall /> }))}
+      when={(matches!(column, Column::Number), |this| this.child(view! { <icon path="phosphor/tag.svg" xsmall /> }))}
     >
       {for (_, icon) in column.switches() { <icon path={*icon} xsmall /> }}
       {<&str>::from(column)}

@@ -5,7 +5,7 @@ use std::array::from_fn;
 use strum::{IntoStaticStr, VariantArray};
 
 // all cols
-#[derive(Clone, Copy, PartialEq, Eq, IntoStaticStr, VariantArray)]
+#[derive(Clone, Copy, IntoStaticStr, VariantArray)]
 #[strum(serialize_all = "title_case")]
 pub enum Column {
   #[strum(serialize = "")]

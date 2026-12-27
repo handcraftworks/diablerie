@@ -25,7 +25,7 @@ bitflags! {
     }
 }
 
-#[derive(Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Default)]
 pub enum LayerQuality {
     Wireframe = 0,
     Draft     = 1,
@@ -33,7 +33,7 @@ pub enum LayerQuality {
     Best      = 2,
 }
 
-#[derive(Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Default)]
 pub enum FrameBlending {
     #[default]
     Off,
@@ -42,7 +42,7 @@ pub enum FrameBlending {
 }
 
 // blend modes
-#[derive(Clone, Copy, Default, PartialEq, Eq, IntoStaticStr, VariantArray)]
+#[derive(Clone, Copy, Default, IntoStaticStr, VariantArray)]
 #[strum(serialize_all = "title_case")]
 pub enum BlendMode {
     // usual
@@ -117,7 +117,6 @@ impl BlendMode {
     }
 }
 
-#[derive(Clone, Copy)]
 pub struct Layer<'a> {
   pub name: &'a str,
   pub kind: LayerType,
@@ -134,7 +133,7 @@ pub struct Layer<'a> {
   pub effects: &'a [Effect<'a>],
 }
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy)]
 pub enum LayerType {
   Shape,
   Solid(Rgba),
