@@ -4,7 +4,7 @@ use crate::components::timeline::{
   handle::LayerHandle,
   row::{Group, Item},
 };
-use diablerie_core::effect::ParamType::{Scale2D, Scale3D};
+use diablerie_core::param::ParamType::{Scale2D, Scale3D};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::{ParentElement, Styled, component::Sizable};
 use zopra::{component, view};

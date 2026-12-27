@@ -1,4 +1,4 @@
-use diablerie_core::{effect::Param, layer::Layer, links::LayerId};
+use diablerie_core::{layer::Layer, links::LayerId, param::Param};
 use strum::{IntoStaticStr, VariantArray};
 
 #[derive(Clone, Copy, PartialEq, IntoStaticStr, VariantArray)]

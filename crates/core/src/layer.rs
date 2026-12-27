@@ -3,8 +3,9 @@ use bitflags::bitflags;
 use gpui_kit::Rgba;
 use strum::{IntoStaticStr, VariantArray};
 use super::{
-  effect::{Effect, Param, Transform},
+  effect::{Effect, Transform},
   links::LayerId,
+  param::Param,
 };
 
 bitflags! {

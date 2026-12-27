@@ -1,15 +1,15 @@
 // TODO: replace with the layers of the project
 use crate::config::LAYER_COUNT;
-use diablerie_core::effect::{
-  Param,
-  ParamType::{self, Angle, Decibel, Percent, Point2D, Scale2D},
-  Transform,
-  Value::Fixed,
-};
+use diablerie_core::effect::Transform;
+use diablerie_core::keyframe::Value::Fixed;
 use diablerie_core::layer::{
   BlendMode, FrameBlending, Layer, LayerQuality,
   LayerType::{self, Adjustment, Camera, Composition, Light, Null, Shape, Solid, Text},
   Props,
+};
+use diablerie_core::param::{
+  Param,
+  ParamType::{self, Angle, Decibel, Percent, Point2D, Scale2D},
 };
 use gpui_kit::rgb;
 use std::num::NonZeroU32;
@@ -23,7 +23,7 @@ static TRANSFORM: Transform = Transform {
   opacity: param("Opacity", Percent(Fixed(100.0))),
 };
 
-const fn param(name: &'static str, value: ParamType<'static>) -> Param<'static> {
+const fn param(name: &'static str, value: ParamType) -> Param<'static> {
   Param { id: NonZeroU32::MIN, name, value, default_val: None, link: None }
 }
 
