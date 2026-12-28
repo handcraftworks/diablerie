@@ -1,9 +1,22 @@
+pub mod blur_and_sharpen;
+pub mod distort;
+pub mod noise_and_grain;
+
 use super::param::Param;
+use blur_and_sharpen::BlurAndSharpen;
+use distort::Distort;
+use noise_and_grain::NoiseAndGrain;
 
 pub struct Effect<'a> {
-  name: &'a str,
-  params: &'a [Param<'a>],
-  visible: bool,
+  pub kind: EffectType<'a>,
+  pub visible: bool,
+}
+
+#[expect(clippy::large_enum_variant, reason = "a layer only has a few effects")]
+pub enum EffectType<'a> {
+  BlurAndSharpen(BlurAndSharpen<'a>),
+  Distort(Distort<'a>),
+  NoiseAndGrain(NoiseAndGrain<'a>),
 }
 
 // by default, it has transform effect
