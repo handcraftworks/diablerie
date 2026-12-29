@@ -1222,6 +1222,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "diablerie-gpu"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "wgpu",
+]
+
+[[package]]
 name = "diablerie-render"
 version = "0.1.0"
 
