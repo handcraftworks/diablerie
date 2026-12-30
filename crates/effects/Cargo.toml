@@ -1,0 +1,14 @@
+[package]
+name = "diablerie-effects"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+diablerie-core = { version = "0.1.0", path = "../core" }
+diablerie-gpu = { version = "0.1.0", path = "../gpu" }
+wgpu.workspace = true
+zerocopy.workspace = true
