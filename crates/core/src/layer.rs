@@ -139,6 +139,15 @@ pub struct Layer<'a> {
   pub effects: &'a [Effect<'a>],
 }
 
+impl Layer<'_> {
+  /// the layer's own frame, if it's visible at this one
+  #[must_use]
+  pub fn local_frame(&self, frame: u32) -> Option<u32> {
+    let local = frame.checked_sub(self.start)?;
+    (self.props.contains(Props::VIDEO) && local < self.length).then_some(local)
+  }
+}
+
 #[derive(Clone, Copy)]
 pub enum LayerType {
   Shape,

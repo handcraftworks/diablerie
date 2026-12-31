@@ -6,3 +6,11 @@ rust-version.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+anyhow.workspace = true
+diablerie-core = { version = "0.1.0", path = "../core" }
+diablerie-effects = { version = "0.1.0", path = "../effects" }
+diablerie-gpu = { version = "0.1.0", path = "../gpu" }
+wgpu.workspace = true
+zerocopy.workspace = true
